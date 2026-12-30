@@ -11,7 +11,7 @@ sloths: 54 places that write what you type, and answer when you touch them.
 - Works with a mouse, a finger, and in Hebrew
 - Rests off the screen, stands still for people who want less motion, and falls back to plain text
 
-Play with them on **[pixels.iscovici.com](https://pixels.iscovici.com)**.
+Play with all of them in the **[Text Particles playground](https://pixels.iscovici.com/gallery/text-particles-playground/)**.
 
 ## Start
 
