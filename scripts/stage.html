@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <meta name="viewport" content="width=device-width" />
+  <title>One world, for the scripts</title>
+  <style>
+    body {
+      margin: 0;
+      background: #111;
+      color: #fff;
+    }
+    #title {
+      margin: 0;
+      height: 100vh;
+    }
+  </style>
+  <h1 id="title"></h1>
+  <script type="module">
+    import * as textWorlds from '../dist/index.js';
+    window.textWorlds = textWorlds;
+  </script>
+</html>

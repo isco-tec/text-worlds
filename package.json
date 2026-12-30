@@ -1,0 +1,100 @@
+{
+  "name": "text-worlds",
+  "version": "0.1.0",
+  "description": "Turn your words into small living worlds: fireworks, a glowing sea, honey, lava, neon rain and 49 more. WebGL2 text effects with no dependencies, for plain HTML, React and everything else.",
+  "keywords": [
+    "text-animation",
+    "text-effect",
+    "text-effects",
+    "animated-text",
+    "webgl",
+    "webgl2",
+    "shader",
+    "particles",
+    "particle-text",
+    "interactive-text",
+    "hero",
+    "headline",
+    "canvas",
+    "glsl",
+    "creative-coding",
+    "generative-art",
+    "web-component",
+    "custom-element",
+    "react",
+    "typescript"
+  ],
+  "license": "MIT",
+  "author": "Ori Iscovici (https://pixels.iscovici.com)",
+  "homepage": "https://pixels.iscovici.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/isco-tec/text-worlds.git"
+  },
+  "bugs": "https://github.com/isco-tec/text-worlds/issues",
+  "type": "module",
+  "sideEffects": [
+    "./dist/element.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./element": {
+      "types": "./dist/element.d.ts",
+      "default": "./dist/element.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "fonts/*-OFL.txt",
+    "THIRD_PARTY_NOTICES.md",
+    "llms.txt",
+    "AGENTS.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run typecheck && npm test && npm run build",
+    "try": "node scripts/try-all.mjs",
+    "try:pages": "node scripts/try-pages.mjs",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

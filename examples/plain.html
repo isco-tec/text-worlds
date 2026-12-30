@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Text Worlds: plain HTML</title>
+    <!-- On your own page: https://cdn.jsdelivr.net/npm/text-worlds@0.1/dist/element.js -->
+    <script type="module" src="../dist/element.js"></script>
+    <style>
+      body {
+        margin: 0 auto;
+        max-width: 70rem;
+        padding: 1.5rem;
+        background: #faf7f0;
+        color: #222;
+        font:
+          1.1rem/1.6 system-ui,
+          sans-serif;
+      }
+      text-worlds {
+        height: 60vh;
+        border-radius: 1.2rem;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <h1><text-worlds look="sea">Hello</text-worlds></h1>
+    <p>A world is an element like any other. It can stand between your paragraphs.</p>
+    <h2>
+      <text-worlds look="honey">Good<br />morning</text-worlds>
+    </h2>
+    <p>Each one starts when you scroll to it, and rests when you scroll on.</p>
+    <h2><text-worlds look="thread" padding="40">Made by hand</text-worlds></h2>
+    <p>It also writes Hebrew, from right to left.</p>
+    <h2 lang="he" dir="rtl"><text-worlds look="balloons">מזל טוב</text-worlds></h2>
+  </body>
+</html>

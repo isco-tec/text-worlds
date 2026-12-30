@@ -1,0 +1,10 @@
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  test: {
+    environment: 'happy-dom',
+    setupFiles: ['tests/setup.ts'],
+    restoreMocks: true,
+    coverage: { include: ['src/**'], exclude: ['src/**/*Shader*.ts'] },
+  },
+});

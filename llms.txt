@@ -1,0 +1,117 @@
+# Text Worlds
+
+> A small TypeScript library that turns the words in an element into an interactive WebGL2 world:
+> fireworks, a glowing sea, honey, lava, neon rain and many more. No runtime dependencies. Works as a
+> custom element, a React component, or a function. MIT license.
+
+Use it for a headline, a hero section, a greeting, a birthday page, a landing page or a loading
+screen where the words themselves should be alive. Not for body text.
+
+## Install
+
+npm install text-worlds
+
+## HTML
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/npm/text-worlds@0.1/dist/element.js"></script>
+<h1><text-worlds look="sea">Hello</text-worlds></h1>
+```
+
+Attributes: `look`, `font-family`, `font-size` (largest, in pixels), `line-height` (1 is the size of
+the letters), `padding` (pixels), `cursor="off"`, `motion="still"`. `<br>` starts a new line. It sends
+a `statuschange` event. Methods: `tap(x, y)`, `replay()`, `pause()`, `play()`, `snapshot()`.
+
+## React
+
+```jsx
+import { TextWorld } from 'text-worlds/react';
+
+export const Title = () => (
+  <TextWorld as="h1" look="sea" style={{ height: '70vh' }}>
+    Hello
+  </TextWorld>
+);
+```
+
+Props: `as`, `look`, `fontFamily`, `fontSize`, `lineHeight`, `padding`, `cursor`, `motion`, `onStatus`,
+and everything a `div` takes. The `ref` has the methods above. Works with server rendering.
+
+## JavaScript
+
+```js
+import { createTextWorld, isSupported, looks, sound } from 'text-worlds';
+
+const world = createTextWorld('#title', { look: 'sea', text: 'Hello' });
+world.update({ look: 'lava' });
+world.destroy();
+```
+
+`looks` is a list of `{ id, name, hint, colors, outline }`. `sound.toggle()` turns the sound on or off
+for the whole page; it is off at the start.
+
+## Good to know
+
+- Give the element a height. The letters come out as large as fits.
+- The real words stay in the page, for screen readers, search engines and copying.
+- People who asked for less motion get a picture that stands still. Without WebGL2 or a graphics chip
+  the plain words stay. Nothing has to be done for either.
+- A world loads when it comes near the screen and stops when it leaves it.
+- Each world is a file of its own, loaded when it is chosen.
+
+## All 54 looks
+
+- `glow`: Fireworks. Tap to send up a firework.
+- `honey`: Honey. Pull the honey, or tap to pour some.
+- `confetti`: Confetti. Tap to pop some confetti.
+- `candy`: Candy. Knock the candy down, or tap for a handful.
+- `toxic`: Toxic. Tap a letter to melt it.
+- `constellation`: Constellation. Tap the sky to light a new star.
+- `flight`: Far stars. Move to fly around the words. Tap to jump to light speed.
+- `network`: All connected. Tap to send a signal through every letter.
+- `sand`: Sound in sand. Tap to play a note.
+- `mandala`: Sacred geometry. Tap to open the next figure.
+- `sloths`: Sloths. Tap a sloth and it waves back.
+- `sea`: Glowing sea. Tap the water to send out a ring of light.
+- `starlings`: Starlings. Tap to send in a hawk.
+- `lava`: Lava. Tap to make it erupt.
+- `candles`: Birthday. Tap to blow out the candles.
+- `neon`: Neon rain. Tap a letter to short it out.
+- `hole`: Black hole. Tap to feed the words to the hole.
+- `ferro`: Magnetic liquid. The spikes follow you. Tap to make them jump.
+- `lanterns`: Sky lanterns. Tap to let go of more lanterns.
+- `ice`: Ice. Tap to crack the ice.
+- `popcorn`: Popcorn. Tap to send popcorn flying.
+- `storm`: Storm. Tap to call down lightning.
+- `dominoes`: Dominoes. Tap to knock them over.
+- `blossom`: Cherry blossom. Tap to bring the wind.
+- `fish`: Fish. Tap to send in a shark.
+- `balloons`: Balloons. Tap a letter to pop it.
+- `beach`: Beach. Draw in the sand. Tap to call the waves.
+- `thread`: Embroidery. Touch the thread to pull it out.
+- `ants`: Ants. Tap to drop a cookie.
+- `ink`: Ink. Tap to let another drop fall.
+- `city`: City. Tap to turn the power off.
+- `globe`: Snow globe. Tap to shake it.
+- `gold`: Gold. Touch the gold to melt it.
+- `gears`: Clockwork. Tap to run it at full speed.
+- `fireflies`: Fireflies. Tap to scare them.
+- `bubbles`: Bubbles. Touch the bubbles to burst them.
+- `arcade`: Arcade. Tap to shoot.
+- `disco`: Disco. Tap to drop the beat.
+- `glass`: Stained glass. Tap to break the glass.
+- `jelly`: Jellyfish. Tap to scare them.
+- `splat`: Paint fight. Tap to throw paint.
+- `slosh`: Slosh. Push the glasses.
+- `oil`: Oil paint. Smear the wet paint.
+- `lamp`: Psychedelic. Tap to turn the colors.
+- `ferment`: Ferment. Tap to let the gas out.
+- `shrooms`: Mushrooms. Tap for a cloud of spores.
+- `studio`: Studio. Tap to drop a kick.
+- `pigeons`: Pigeons. Tap to make them fly.
+- `breath`: Breath. Hold to breathe deeper.
+- `wave`: Big wave. Tap to break the wave.
+- `life`: Game of Life. Tap to set the cells free.
+- `graffiti`: Graffiti. Tap to send the train.
+- `pinball`: Pinball. Tap to shoot a ball.
+- `mirrors`: Kaleidoscope. Tap to turn it.

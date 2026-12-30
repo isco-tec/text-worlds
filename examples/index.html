@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Text Worlds: try them all</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        height: 100dvh;
+        display: grid;
+        grid-template-rows: 1fr auto;
+        background: #0c0d12;
+        color: #f4f2ee;
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      h1 {
+        margin: 0;
+        min-height: 0;
+        font-size: 3rem;
+        text-align: center;
+      }
+      form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        align-items: center;
+        padding: 0.8rem 1rem;
+      }
+      input,
+      select,
+      button {
+        height: 2.75rem;
+        padding: 0 0.9rem;
+        border: 1px solid #ffffff30;
+        border-radius: 0.6rem;
+        background: #ffffff12;
+        color: inherit;
+        font: inherit;
+      }
+      option {
+        color: #111;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:hover {
+        background: #ffffff24;
+      }
+      :focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
+      #text {
+        flex: 1 1 12rem;
+        min-width: 0;
+      }
+      #hint {
+        flex: 1 1 100%;
+        margin: 0;
+        opacity: 0.8;
+      }
+      code {
+        overflow-wrap: anywhere;
+        color: #ffd98a;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 id="title">Hello</h1>
+    <form id="controls">
+      <input id="text" value="Hello" aria-label="Your words" autocomplete="off" />
+      <button type="button" id="before" aria-label="The look before">←</button>
+      <select id="look" aria-label="Look"></select>
+      <button type="button" id="after" aria-label="The next look">→</button>
+      <button type="button" id="again">Again</button>
+      <button type="button" id="sound" aria-pressed="false">Sound: off</button>
+      <button type="button" id="save">Save a picture</button>
+      <p id="hint"><span></span><br /><code></code></p>
+    </form>
+
+    <script type="module">
+      import { createTextWorld, looks, sound } from '../dist/index.js';
+
+      const $ = (id) => document.getElementById(id);
+      const [select, text, hint] = [$('look'), $('text'), $('hint')];
+      select.append(...looks.map(({ id, name }) => new Option(name, id)));
+      const asked = new URLSearchParams(location.search);
+      if (looks.some(({ id }) => id === asked.get('look'))) select.value = asked.get('look');
+      if (asked.has('text')) text.value = asked.get('text');
+
+      const world = createTextWorld('#title', { look: select.value, text: text.value });
+
+      const show = () => {
+        const look = looks.find(({ id }) => id === select.value);
+        world.update({ look: look.id, text: text.value });
+        hint.querySelector('span').textContent = look.hint;
+        hint.querySelector('code').textContent =
+          `<text-worlds look="${look.id}">${text.value}</text-worlds>`;
+        history.replaceState(
+          null,
+          '',
+          `?${new URLSearchParams({ look: look.id, text: text.value })}`
+        );
+      };
+      const step = (by) => {
+        select.selectedIndex = (select.selectedIndex + by + looks.length) % looks.length;
+        show();
+      };
+
+      select.onchange = show;
+      text.oninput = show;
+      $('controls').onsubmit = (event) => event.preventDefault();
+      $('before').onclick = () => step(-1);
+      $('after').onclick = () => step(1);
+      $('again').onclick = () => world.replay();
+      $('sound').onclick = () => sound.toggle();
+      sound.subscribe(() => {
+        $('sound').textContent = `Sound: ${sound.isOn() ? 'on' : 'off'}`;
+        $('sound').ariaPressed = String(sound.isOn());
+      });
+      $('save').onclick = () => {
+        const link = document.createElement('a');
+        link.download = `${select.value}.png`;
+        link.href = world.snapshot().toDataURL();
+        link.click();
+      };
+      show();
+    </script>
+  </body>
+</html>
