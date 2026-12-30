@@ -2,6 +2,7 @@ import type { Insets } from '../glow/textTargets.js';
 import { WorldEngine } from '../engine/WorldEngine.js';
 import { DEFAULT_LOOK, isLook, type Look } from '../looks.js';
 import type { Padding, TextWorldHandle, TextWorldOptions, TextWorldStatus } from '../types.js';
+import { MADE_WITH } from './dress.js';
 import { fitCanvas, fitElement } from './fit.js';
 import { DEFAULT_FONT, loadFonts } from './fonts.js';
 import { joinLive, leaveLive, type LiveWorld } from './liveWorlds.js';
@@ -78,6 +79,7 @@ export class WorldStage implements TextWorldHandle, LiveWorld {
   ) {
     const settings = { ...DEFAULTS, ...given(options) };
     this.settings = { ...settings, look: knownLook(settings.look) };
+    parts.canvas.dataset.madeWith = MADE_WITH;
     this.showPlain();
     this.report('waiting');
     this.endings = this.watch();
@@ -151,6 +153,7 @@ export class WorldStage implements TextWorldHandle, LiveWorld {
     this.showPlain();
     this.unfit?.();
     delete this.parts.host.dataset.textWorld;
+    delete this.parts.canvas.dataset.madeWith;
   }
 
   private get isMoving(): boolean {

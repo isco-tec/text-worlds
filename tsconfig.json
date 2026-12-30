@@ -10,6 +10,7 @@
     "noUnusedParameters": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
+    "allowJs": true,
     "types": ["node"],
     "outDir": "dist"
   },

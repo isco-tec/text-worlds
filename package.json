@@ -1,6 +1,6 @@
 {
   "name": "text-worlds",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Turn your words into small living worlds: fireworks, a glowing sea, honey, lava, neon rain and 49 more. WebGL2 text effects with no dependencies, for plain HTML, React and everything else.",
   "keywords": [
     "text-animation",

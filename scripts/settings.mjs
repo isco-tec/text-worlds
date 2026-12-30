@@ -18,6 +18,6 @@ export const settings = {
   jsx: 'automatic',
   legalComments: 'none',
   banner: {
-    js: '/*! Text Worlds. MIT license, notices in THIRD_PARTY_NOTICES.md. https://pixels.iscovici.com */',
+    js: '/*! Text Worlds © 2026 Ori Iscovici. MIT license, notices in THIRD_PARTY_NOTICES.md. https://pixels.iscovici.com */',
   },
 };

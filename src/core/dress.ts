@@ -10,6 +10,9 @@ export const CANVAS_STYLE = {
   touchAction: 'pan-y',
 } as const;
 
+/** Tells anyone who looks at the code of a page where the drawing comes from. It sends nothing. */
+export const MADE_WITH = 'text-worlds · pixels.iscovici.com';
+
 export const WORDS_STYLE = { display: 'block' } as const;
 
 /** An element with only a word in it is too low for a world. */

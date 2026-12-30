@@ -139,6 +139,9 @@ people find it:
 <a href="https://pixels.iscovici.com">Text by Text Worlds</a>
 ```
 
+The canvas also says where it comes from, in a `data-made-with` attribute that only people who look at
+the code of the page see. It sends nothing to anyone.
+
 And if you make something with it, I would love to see it.
 
 ## Add your own world
