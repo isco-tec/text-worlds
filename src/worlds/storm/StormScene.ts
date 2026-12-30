@@ -9,9 +9,9 @@ const GLOW = [0.035, 0.18];
 const TRUNK = 13;
 const TWIGS = 11;
 /** Seconds between two strikes that come on their own. */
-const REST = { least: 5, more: 6 };
+const REST = { least: 4, more: 4 };
 
-/** Letters of cloud over a flat land. Lightning strikes where someone taps. */
+/** Letters of cloud over a wet plain. Lightning strikes where someone taps, and runs through the words. */
 export class StormScene extends InkScene {
   protected readonly introSeconds = 3.8;
   private readonly bolts = new Float32Array((TRUNK + TWIGS) * 4);
@@ -92,6 +92,7 @@ export class StormScene extends InkScene {
       uFlash: age > 1 ? 0 : flash,
       uDim: Math.max(0, Math.min(1, age * 4) * Math.exp(-Math.max(0, age - 0.3) * 1.2)),
       uStruck: [x, y],
+      uSince: Math.min(age, 60),
     };
   }
 

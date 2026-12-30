@@ -108,10 +108,10 @@ for the whole page; it is off at the start.
 - `ferment`: Ferment. Tap to let the gas out.
 - `shrooms`: Mushrooms. Tap for a cloud of spores.
 - `studio`: Studio. Tap to drop a kick.
-- `pigeons`: Pigeons. Tap to make them fly.
+- `pigeons`: Pigeons. Tap to throw them some bread.
 - `breath`: Breath. Hold to breathe deeper.
 - `wave`: Big wave. Tap to break the wave.
 - `life`: Game of Life. Tap to set the cells free.
 - `graffiti`: Graffiti. Tap to send the train.
 - `pinball`: Pinball. Tap to shoot a ball.
-- `mirrors`: Kaleidoscope. Tap to turn it.
+- `mirrors`: Kaleidoscope. Move to turn it. Tap to shake all the glass.

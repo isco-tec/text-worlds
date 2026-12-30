@@ -346,7 +346,7 @@ const ALL = [
   {
     id: 'pigeons',
     name: 'Pigeons',
-    hint: 'Tap to make them fly.',
+    hint: 'Tap to throw them some bread.',
     colors: ['#5d6176', '#ff9d6e'],
     outline: 14,
   },
@@ -388,7 +388,7 @@ const ALL = [
   {
     id: 'mirrors',
     name: 'Kaleidoscope',
-    hint: 'Tap to turn it.',
+    hint: 'Move to turn it. Tap to shake all the glass.',
     colors: ['#eef4ff', '#e8073a'],
     outline: 14,
   },

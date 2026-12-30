@@ -2,7 +2,7 @@ import { COVER, INK } from '../shared/glsl.js';
 
 export const STORM_FRAGMENT = `${COVER}${INK}
 uniform vec4 uBolts[24]; // each: from x, from y, to x, to y
-uniform float uBoltCount, uFlash, uDim;
+uniform float uBoltCount, uFlash, uDim, uSince; // seconds since the last stroke
 uniform vec2 uStruck;
 const float LAND = 0.86;
 float billow(vec2 at) {
@@ -14,6 +14,38 @@ float billow(vec2 at) {
 float cloud(vec2 at, float push) {
   vec2 warp = vec2(fbm3(at * 0.8 + vec2(uTime * 0.035, 0.0)), fbm3(at * 0.8 + vec2(5.0, -uTime * 0.03)));
   return billow(at * vec2(0.8, 1.35) + warp * 0.55 + vec2(-uTime * 0.045, push));
+}
+/** Lightning runs through the words, away from where it struck. This is how strong it is here now. */
+float chargeAt(vec2 spot) {
+  float front = uSince * 2.6 - length(spot - uStruck) / uFont;
+  return smoothstep(0.0, 0.1, front) * exp(-max(front, 0.0) * 0.42);
+}
+/** Falling drops, one in each cell of a leaning grid. */
+float rainAt(vec2 spot, vec2 size, float speed) {
+  vec2 g = vec2(spot.x + spot.y * (0.17 + 0.05 * sin(uTime * 0.23)), spot.y) / size;
+  float column = floor(g.x), along = g.y - uTime * speed + chance(column) * 17.0, row = floor(along), f = along - row;
+  float there = step(0.62, chance(vec2(column, row)));
+  return there * smoothstep(0.5, 0.1, abs(fract(g.x) - 0.5) * size.x) * smoothstep(0.55, 0.95, f) * smoothstep(1.0, 0.98, f);
+}
+/** Where drops fall on the ground: small rings that open and fade. */
+float rings(vec2 g) {
+  vec2 id = floor(g); float t = fract(uTime * 1.3 + chance(id) * 7.0), k = chance(id + floor(uTime * 1.3 + chance(id) * 7.0));
+  float far = length(fract(g) - 0.5 - 0.3 * (vec2(k, fract(k * 7.0)) - 0.5));
+  return near(far - t * 0.3, 0.035) * (1.0 - t) * step(0.4, k);
+}
+/** A wet plain, that mirrors the words, the clouds and the stroke. */
+vec3 wetGround(vec2 spot, vec2 on, vec2 at, float glow) {
+  float down = (on.y - LAND) / (1.0 - LAND), ratio = uScreen.x / uScreen.y;
+  vec2 flat1 = vec2((on.x - 0.5) * ratio * 8.0, 7.0) / (0.12 + down);
+  float shake = noise(flat1 * vec2(1.0, 1.4) + vec2(0.0, uTime * 0.8)) - 0.5, ring = rings(flat1 * vec2(0.6, 1.2));
+  float puddle = smoothstep(0.3, 0.6, noise(flat1 * vec2(0.22, 0.5) + 3.0));
+  vec2 other = vec2(spot.x + (shake * 0.12 + ring * 0.05) * uFont * (0.3 + down), LAND * uScreen.y - (spot.y - LAND * uScreen.y) * 5.0);
+  float depth = words(other) / uFont, charge = chargeAt(other);
+  vec3 sky = mix(vec3(0.2, 0.2, 0.17), vec3(0.045, 0.055, 0.078), smoothstep(0.0, 0.3, down)) + vec3(0.16, 0.19, 0.34) * (glow * 0.35 + uFlash * 0.5);
+  sky = mix(sky, vec3(0.42, 0.47, 0.56) + vec3(0.5, 0.7, 1.4) * charge, smoothstep(-0.05, 0.05, depth) * 0.75 * smoothstep(0.3, 2.4, uAge));
+  sky += vec3(1.3, 1.6, 2.6) * uFlash * near((other.x - uStruck.x) / uFont, 0.05) + vec3(0.4, 0.6, 1.4) * charge * near(depth, 0.03) * 0.6;
+  vec3 grass = mix(vec3(0.055, 0.06, 0.05), vec3(0.016, 0.02, 0.02), sqrt(down)) * (0.6 + 0.8 * noise(flat1 * vec2(2.0, 3.0))) + vec3(0.07, 0.085, 0.13) * uFlash;
+  return mix(grass, sky, 0.3 + 0.6 * puddle) + vec3(0.32, 0.37, 0.45) * ring * (0.25 + glow + uFlash);
 }
 float bolt(vec2 spot, vec2 a, vec2 b) {
   vec2 p = spot - a, d = b - a; float t = clamp(dot(p, d) / max(dot(d, d), 1.0), 0.0, 1.0);
@@ -66,15 +98,19 @@ void main() {
     float own = (exp(-t * 7.0) + 0.7 * exp(-abs(t - 0.13) * 30.0)) * step(0.35, chance(id + floor(ink.g + 0.5) * 7.0));
     float hot = smoothstep(0.25, 0.85, puffHere) * (0.4 + 0.6 * round);
     body += vec3(0.6, 0.72, 1.3) * hot * (own * 0.6 + struck * 1.3 + glow * 0.14);
+    // The stroke goes on through the word: the clouds light up, and sparks crawl along their edges.
+    float charge = chargeAt(spot) * part, jump = floor(uTime * 20.0) * 7.3;
+    body += vec3(0.5, 0.72, 1.5) * hot * charge * (0.75 + 0.5 * noise(at * 3.0 + jump));
     body *= 1.0 - 0.62 * uDim * near(length(spot - uStruck) / uFont, 0.7);
     float edge = smoothstep(-uFont * 0.004, uFont * 0.016, depth) * smoothstep(0.0, 0.35, part);
     picture = mix(dark, body, edge);
+    if (charge > 0.01) {
+      float crawl = noise(at * 9.0 + jump) - 0.5 + 0.55 * (noise(at * 24.0 + jump * 1.7) - 0.5);
+      float arc = near(depth / uFont - 0.012 - 0.085 * crawl, 0.0042) * smoothstep(0.35, 0.5, noise(at * 3.2 + jump * 0.6));
+      picture += vec3(1.5, 2.1, 4.0) * arc * min(1.0, charge * 1.6) + vec3(0.25, 0.4, 1.1) * charge * exp(-abs(depth) / (uFont * 0.045)) * 0.45;
+    }
   } else {
-    float down = (on.y - LAND) / (1.0 - LAND);
-    float grass = noise(vec2(on.x * ratio * 9.0 / (0.15 + down), 12.0 / (0.15 + down)));
-    picture = mix(vec3(0.055, 0.06, 0.045), vec3(0.014, 0.017, 0.016), sqrt(down)) * (0.7 + 0.6 * grass);
-    picture += vec3(0.2, 0.24, 0.36) * (uFlash * 0.3 + glow * 0.12) * (0.5 + grass) * (1.0 - 0.5 * down);
-    picture += vec3(0.3, 0.29, 0.2) * exp(-down * 22.0) * 0.3;
+    picture = wetGround(spot, on, at, glow);
   }
   float nearest = 1e4;
   // No two parts of a stroke are straight.
@@ -85,6 +121,9 @@ void main() {
     if (i >= 13) far = far * 1.9 + 0.6;
     nearest = min(nearest, far);
   }
+  float small = min(uScreen.x, uScreen.y) / 720.0;
+  float drops = rainAt(spot, vec2(11.0, 130.0) * small, 5.2) * 0.6 + rainAt(spot + 400.0, vec2(23.0, 230.0) * small, 4.4);
+  picture += vec3(0.62, 0.7, 0.85) * drops * (0.13 + 0.5 * uFlash + 0.2 * glow) * smoothstep(0.0, 2.0, uAge);
   float wide = uFont * 0.0042 + 0.4;
   picture += vec3(2.6, 2.9, 4.2) * uFlash * near(nearest, wide) * 1.6 + vec3(0.35, 0.42, 1.0) * uFlash * exp(-nearest / (uFont * 0.035)) * 0.7;
   colour = vec4(picture, 1.0);

@@ -15,30 +15,24 @@ void main() {
   colour = vec4(max(max(before, 0.0), uPress * smoothstep(1.0, 0.25, far)), 0.0, 0.0, 1.0);
 }`;
 
-export const BEACH_FRAGMENT = `${COVER}${INK}${GRAIN}
-uniform float uWritten; // how much of the words is written, from 0 to 1
-uniform float uReach; // how high the big wave is now, in parts of the screen from the bottom
+/** How worn and how wet the sand is at each height, and the edge of the water. */
+const SHORE = `
 uniform vec4 uWorn[${BINS / 4}]; // how far the water has smoothed the sand, for heights from the bottom up
 uniform vec4 uDamp[${BINS / 4}]; // how wet it is
-uniform sampler2D uTrail;
 float row(vec4 rows[${BINS / 4}], float height) {
   float at = clamp(height / ${TALLEST.toFixed(2)}, 0.0, 1.0) * ${(BINS - 1).toFixed(1)}; int low = int(at), high = min(low + 1, ${BINS - 1});
   return mix(rows[low / 4][low % 4], rows[high / 4][high % 4], fract(at));
-}
-float ripple(vec2 at) {
-  float sum = 0.0;
-  for (int i = 0; i < 3; i++) {
-    float t = uTime * 0.5 + float(i) * 1.9;
-    at += vec2(sin(at.y * 1.6 + t), cos(at.x * 1.4 - t)) * 0.6;
-    sum += pow(1.0 - abs(sin(at.x + at.y * 0.5 + t)), 6.0);
-    at *= 1.4;
-  }
-  return sum / 3.0;
 }
 /** The edge of the water, in parts of the screen from the bottom. */
 float shore(float x, float reach) {
   return reach + 0.035 * sin(x * 2.3 + 0.6 + reach * 3.0) + 0.05 * (fbm3(vec2(x * 2.2 + 3.0, reach * 1.5 + uTime * 0.03)) - 0.45);
 }
+`;
+
+/** How low the sand is at each place. It is worked out once, and the picture looks at it many times. */
+export const SAND_FRAGMENT = `${COVER}${INK}${SHORE}
+uniform float uWritten; // how much of the words is written, from 0 to 1
+uniform sampler2D uTrail;
 /**
  * The words as a groove: how low the sand is here, with a small wall of pushed sand around it. Water
  * takes the wall first, then rounds the edges off, and fills the rest from below. That share is gone, from 0 to 1.
@@ -53,6 +47,35 @@ float groove(vec2 spot, float gone) {
 float drawn(vec2 spot, float gone, float there) {
   float line = texture(uTrail, uvOf(spot)).r;
   return groove(spot, gone) * there - 0.6 * smoothstep(0.1, 0.9, line) + 0.2 * smoothstep(0.02, 0.1, line) * smoothstep(0.35, 0.12, line);
+}
+void main() {
+  vec2 spot = spotAt(), at = spot / uScreen;
+  float up = 1.0 - at.y, across = (at.x - 0.5) * uScreen.x / uScreen.y;
+  vec4 ink = inkAt(spot);
+  // Is it written yet? The finger goes in reading order.
+  float there = smoothstep(0.0, 0.012, uWritten * 1.02 - ink.b);
+  // How worn the sand is. The edge of the water is not straight, and some places hold longer.
+  float level = up - (shore(across, up) - up);
+  float worn = row(uWorn, level), patchy = 0.6 * noise(spot / uFont * 5.0) + 0.4 * noise(spot / uFont * 17.0);
+  float gone = clamp(worn * 1.55 - 0.55 * patchy, 0.0, 1.0) * step(0.001, worn);
+  // Water that runs back drags the grains down with it.
+  vec2 from = spot - vec2(0.02 * (patchy - 0.5), 0.07 * noise(vec2(spot.x / uFont * 24.0, 3.0))) * uFont * gone;
+  colour = vec4(drawn(from, gone, there), 0.0, 0.0, 1.0);
+}`;
+
+export const BEACH_FRAGMENT = `${COVER}${INK}${GRAIN}${SHORE}
+uniform float uReach; // how high the big wave is now, in parts of the screen from the bottom
+uniform sampler2D uSand;
+float drawn(vec2 spot) { return texture(uSand, uvOf(spot)).r; }
+float ripple(vec2 at) {
+  float sum = 0.0;
+  for (int i = 0; i < 3; i++) {
+    float t = uTime * 0.5 + float(i) * 1.9;
+    at += vec2(sin(at.y * 1.6 + t), cos(at.x * 1.4 - t)) * 0.6;
+    sum += pow(1.0 - abs(sin(at.x + at.y * 0.5 + t)), 6.0);
+    at *= 1.4;
+  }
+  return sum / 3.0;
 }
 float shell(vec2 p, float size, out float ribs) {
   float way = atan(p.x, -p.y), far = length(p);
@@ -70,22 +93,14 @@ void main() {
   vec2 spot = spotAt(), at = spot / uScreen;
   float ratio = uScreen.x / uScreen.y, up = 1.0 - at.y;
   vec2 p = vec2((at.x - 0.5) * ratio, at.y);
-  vec4 ink = inkAt(spot);
-  // Is it written yet? The finger goes in reading order.
-  float there = smoothstep(0.0, 0.012, uWritten * 1.02 - ink.b);
-  // How worn the sand is. The edge of the water is not straight, and some places hold longer.
-  float level = up - (shore(p.x, up) - up);
-  float worn = row(uWorn, level), patchy = 0.6 * noise(spot / uFont * 5.0) + 0.4 * noise(spot / uFont * 17.0);
-  float gone = clamp(worn * 1.55 - 0.55 * patchy, 0.0, 1.0) * step(0.001, worn);
-  // Water that runs back drags the grains down with it.
-  vec2 from = spot - vec2(0.02 * (patchy - 0.5), 0.07 * noise(vec2(spot.x / uFont * 24.0, 3.0))) * uFont * gone;
   float e = max(1.0, uFont * 0.006);
-  float low = drawn(from, gone, there);
-  vec2 slope = vec2(drawn(from + vec2(e, 0.0), gone, there) - drawn(from - vec2(e, 0.0), gone, there), drawn(from + vec2(0.0, e), gone, there) - drawn(from - vec2(0.0, e), gone, there));
+  float level = up - (shore(p.x, up) - up), low = drawn(spot);
+  vec2 slope = vec2(drawn(spot + vec2(e, 0.0)) - drawn(spot - vec2(e, 0.0)), drawn(spot + vec2(0.0, e)) - drawn(spot - vec2(0.0, e)));
   // Sand: soft dunes, ripples of wind, and grains.
   float fine = chance(floor(spot * uRatio)), dune = fbm(p * 3.2 + 2.0);
+  float hill = fbm3(p * 5.0);
   vec2 bumps = vec2(noise(spot * 0.32) - noise(spot * 0.32 + vec2(1.3, 0.0)), noise(spot * 0.32 + 7.0) - noise(spot * 0.32 + vec2(7.0, 8.3)));
-  bumps += 2.2 * vec2(fbm3(p * 5.0) - fbm3(p * 5.0 + vec2(0.05, 0.0)), fbm3(p * 5.0) - fbm3(p * 5.0 + vec2(0.0, 0.05)));
+  bumps += 2.2 * (hill - vec2(fbm3(p * 5.0 + vec2(0.05, 0.0)), fbm3(p * 5.0 + vec2(0.0, 0.05))));
   vec3 facing = normalize(vec3(-slope * 1.25 - bumps * 0.3, 1.0));
   vec3 sun = normalize(vec3(-0.62, -0.5, 0.62));
   float light = 0.34 + 1.05 * max(0.0, dot(facing, sun));
@@ -100,14 +115,14 @@ void main() {
   sand *= mix(vec3(1.0), vec3(0.6, 0.55, 0.52), damp);
   vec3 picture = sand * light;
   // A shadow that the wall of the groove throws into it.
-  float thrown = drawn(from + vec2(-0.024, -0.02) * uFont, gone, there) - low;
+  float thrown = drawn(spot + vec2(-0.024, -0.02) * uFont) - low;
   picture *= 1.0 - 0.42 * smoothstep(0.1, 0.9, thrown) * vec3(1.0, 0.92, 0.8);
-  picture += vec3(0.75, 0.87, 1.0) * wet * (0.07 + 0.13 * smoothstep(0.35, 0.75, fbm3(p * 4.0 + facing.xy * 0.15)));
+  if (wet > 0.01) picture += vec3(0.75, 0.87, 1.0) * wet * (0.07 + 0.13 * smoothstep(0.35, 0.75, fbm3(p * 4.0 + facing.xy * 0.15)));
 
   // Bubbles that the last wave left behind, and thin streams that run back to the sea.
   float left = smoothstep(0.35, 0.95, wet) * smoothstep(1.0, 0.97, wet);
-  picture = mix(picture, vec3(0.96, 0.97, 0.95), left * 0.42 * smoothstep(0.52, 0.72, fbm3(turn(0.6) * p * 90.0)) * smoothstep(0.5, 0.75, fbm3(p * 7.0 + 5.0)));
-  picture += vec3(0.5, 0.62, 0.7) * wet * smoothstep(0.7, 0.85, noise(vec2(p.x * 26.0 + 2.0 * noise(p * 5.0), p.y * 2.6 + 0.2 * uTime * left))) * 0.13;
+  if (left > 0.01) picture = mix(picture, vec3(0.96, 0.97, 0.95), left * 0.42 * smoothstep(0.52, 0.72, fbm3(turn(0.6) * p * 90.0)) * smoothstep(0.5, 0.75, fbm3(p * 7.0 + 5.0)));
+  if (wet > 0.01) picture += vec3(0.5, 0.62, 0.7) * wet * smoothstep(0.7, 0.85, noise(vec2(p.x * 26.0 + 2.0 * noise(p * 5.0), p.y * 2.6 + 0.2 * uTime * left))) * 0.13;
 
   // Shells and a starfish.
   for (int i = 0; i < 4; i++) {

@@ -1,7 +1,7 @@
 import { Easel, type Dials } from '../shared/Easel.js';
 import { InkScene } from '../shared/InkScene.js';
 import type { WorldSize } from '../shared/WorldScene.js';
-import { BEACH_FRAGMENT, TRAIL_FRAGMENT } from './beachShaders.js';
+import { BEACH_FRAGMENT, SAND_FRAGMENT, TRAIL_FRAGMENT } from './beachShaders.js';
 import { Tide } from './Tide.js';
 
 /** How long the finger writes, and when it starts. */
@@ -24,8 +24,8 @@ export class BeachScene extends InkScene {
 
   static create(size: WorldSize): BeachScene | null {
     const painter = Easel.create({
-      targets: { trail: { scale: 2, isPair: true } },
-      covers: { beach: BEACH_FRAGMENT, trail: TRAIL_FRAGMENT },
+      targets: { trail: { scale: 2, isPair: true }, sand: { scale: 1 } },
+      covers: { beach: BEACH_FRAGMENT, sand: SAND_FRAGMENT, trail: TRAIL_FRAGMENT },
     });
     return painter && new BeachScene(size, painter);
   }
@@ -97,7 +97,9 @@ export class BeachScene extends InkScene {
   }
 
   protected paint(): HTMLCanvasElement {
-    this.painter.cover('beach', { from: { uTrail: 'trail' } });
-    return this.painter.canvas;
+    const { painter } = this;
+    painter.cover('sand', { to: 'sand', from: { uTrail: 'trail' } });
+    painter.cover('beach', { from: { uSand: 'sand' } });
+    return painter.canvas;
   }
 }
